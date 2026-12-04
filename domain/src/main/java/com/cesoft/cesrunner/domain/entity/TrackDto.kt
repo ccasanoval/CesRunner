@@ -30,7 +30,6 @@ data class TrackDto(
             if(vo2Max > VO2MAX) return 0.0 //If you get a car or a flight, you are not fooling anyone
             return vo2Max
         }
-        fun calcDistance(points: List<TrackPointDto>): Double =
-            points.zipWithNext { a, b -> a.toLocationDto().distanceTo(b.toLocationDto()) }.sum()
+        fun calcDistance(points: List<TrackPointDto>): Double = TrackDistance.of(points).total
     }
 }

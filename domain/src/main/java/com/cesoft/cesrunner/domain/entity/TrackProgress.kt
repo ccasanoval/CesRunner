@@ -4,30 +4,46 @@ package com.cesoft.cesrunner.domain.entity
 data class TrackProgress(
     val trackId: Long,
     val timeIni: Long,
-    val distance: Double,
+    /// Distance up to the anchor, see TrackDistance
+    val countedDistance: Double,
     val lastPoint: TrackPointDto?,
     val pointCount: Int,
+    /// Last point that added distance, see TrackDistance
+    val anchor: TrackPointDto? = lastPoint,
 ) {
-    /// Returns the new progress, or null if the point is in the same place as the last one
+    private val measured: TrackDistance
+        get() = TrackDistance(countedDistance, anchor, lastPoint)
+
+    /// Distance of the track, including the last meters up to the last point
+    val distance: Double
+        get() = measured.total
+
+    /// Returns the new progress, or null if the point is inaccurate or in the same place as the last one
     fun add(point: TrackPointDto): TrackProgress? {
+        if(!point.isAccurate) return null
         val last = lastPoint
         if(point.isSamePlace(last)) return null
-        val delta = last?.toLocationDto()?.distanceTo(point.toLocationDto()) ?: 0.0
+        val next = measured.add(point)
         return copy(
             timeIni = if(last == null) point.time else timeIni,
-            distance = distance + delta,
+            countedDistance = next.counted,
+            anchor = next.anchor,
             lastPoint = point,
             pointCount = pointCount + 1,
         )
     }
 
     companion object {
-        fun from(track: TrackDto) = TrackProgress(
-            trackId = track.id,
-            timeIni = track.points.firstOrNull()?.time ?: track.timeIni,
-            distance = TrackDto.calcDistance(track.points),
-            lastPoint = track.points.lastOrNull(),
-            pointCount = track.points.size,
-        )
+        fun from(track: TrackDto): TrackProgress {
+            val measured = TrackDistance.of(track.points)
+            return TrackProgress(
+                trackId = track.id,
+                timeIni = track.points.firstOrNull()?.time ?: track.timeIni,
+                countedDistance = measured.counted,
+                lastPoint = track.points.lastOrNull(),
+                pointCount = track.points.size,
+                anchor = measured.anchor,
+            )
+        }
     }
 }

@@ -112,7 +112,7 @@ class UseCasesTest {
     @Test
     fun `AddTrackPointUC stores the last point with the accumulated distance`() = runTest {
         val point = TrackPointDto.Empty.copy(latitude = 1.0, longitude = 2.0, time = 50)
-        val progress = TrackProgress(trackId = 4, timeIni = 10, distance = 123.9, lastPoint = point, pointCount = 3)
+        val progress = TrackProgress(trackId = 4, timeIni = 10, countedDistance = 123.9, lastPoint = point, pointCount = 3)
 
         AddTrackPointUC(repository)(progress)
 
@@ -121,7 +121,7 @@ class UseCasesTest {
 
     @Test
     fun `AddTrackPointUC does nothing without points`() = runTest {
-        val progress = TrackProgress(trackId = 4, timeIni = 10, distance = 0.0, lastPoint = null, pointCount = 0)
+        val progress = TrackProgress(trackId = 4, timeIni = 10, countedDistance = 0.0, lastPoint = null, pointCount = 0)
 
         assertTrue(AddTrackPointUC(repository)(progress).isSuccess)
 

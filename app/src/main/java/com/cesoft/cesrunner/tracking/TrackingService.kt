@@ -103,7 +103,7 @@ class TrackingService: LifecycleService() {
             ?: return
         if(current.pointCount == 0 && !countdownDone) countdown()
 
-        val next = current.add(point) ?: return //Don't store the same location twice
+        val next = current.add(point) ?: return //Don't store inaccurate locations nor the same one twice
         addTrackPoint(next)
             .onSuccess { progress = next }
             .onFailure { Log.e(TAG, "onLocation:e: $it") }
@@ -150,7 +150,9 @@ class TrackingService: LifecycleService() {
         private const val NOTIFICATION_ID = 12345678
 
         private const val A_MINUTE = 60_000L
-        private const val MIN_PERIOD = A_MINUTE / 2
+        // LocationDataSource asks the GPS for half the interval, so this means a fix every 10 s:
+        // shorter cuts fewer corners and turnarounds, but adds more GPS noise to the distance
+        private const val MIN_PERIOD = 20_000L
         private const val MAX_PERIOD = 10 * A_MINUTE
         private const val MAX_DISTANCE = 1000f
 
@@ -158,7 +160,7 @@ class TrackingService: LifecycleService() {
         var isRunning = false
             private set
 
-        /// Minutes from settings to milliseconds, 0 means as fast as possible (30 s)
+        /// Minutes from settings to milliseconds, 0 means the most precise interval (MIN_PERIOD)
         fun intervalMillis(minutes: Int): Long = when {
             minutes < 1 -> MIN_PERIOD
             minutes > 10 -> MAX_PERIOD

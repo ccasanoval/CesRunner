@@ -63,4 +63,17 @@ class TrackDtoTest {
         val points = listOf(point(40.000, -3.0), point(40.001, -3.0), point(40.002, -3.0))
         assertEquals(222.39, TrackDto.calcDistance(points), 0.5)
     }
+
+    @Test
+    fun `calcDistance ignores jitter below the accuracy of the points`() {
+        val points = listOf(40.0, 40.00003, 39.99997, 40.001)// ~3 m jitter, then ~111 m
+            .map { point(it, -3.0).copy(accuracy = 5f) }
+        assertEquals(111.19, TrackDto.calcDistance(points), 0.5)
+    }
+
+    @Test
+    fun `calcDistance counts every movement when accuracy is unknown, as in imported GPX`() {
+        val points = listOf(40.0, 40.00003, 39.99997, 40.001).map { point(it, -3.0) }
+        assertEquals(3.34 + 6.67 + 114.53, TrackDto.calcDistance(points), 0.5)
+    }
 }

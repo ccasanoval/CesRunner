@@ -192,7 +192,7 @@ class Groq(
             " The runs have the following fields:" +
             " id (long, the identification number of the run);" +
             " name (string, how the user calls the run);" +
-            " distance (integer, the number of meters between the starting point and the final point of the run);" +
+            " distance (integer, the number of meters run, measured along the whole route from start to finish; a run that comes back to the starting point still has its full distance);" +
             " distanceToLocation (integer, the number of meters between the run and the user current location);" +
             " timeIni (the date and time when the user start running);" +
             " timeEnd (the date and time when the user finish running);" +

@@ -6,8 +6,8 @@ import org.junit.Test
 class TrackingServiceTest {
 
     @Test
-    fun `interval of 0 minutes means the minimum period of 30 seconds`() {
-        assertEquals(30_000L, TrackingService.intervalMillis(0))
+    fun `interval of 0 minutes means the minimum period, a GPS fix every 10 seconds`() {
+        assertEquals(20_000L, TrackingService.intervalMillis(0))
     }
 
     @Test

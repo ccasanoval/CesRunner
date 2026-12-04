@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.viewinterop.AndroidView
@@ -38,7 +39,9 @@ fun MapCompo(
     Scaffold(modifier = modifier) { innerPadding ->
         AndroidView(
             factory = { mapView },
-            modifier = Modifier.padding(innerPadding)
+            // osmdroid draws overlays (route, markers) beyond its bounds, e.g. when the route grows
+            // out of the visible area while tracking: they would cover the data above the map
+            modifier = Modifier.padding(innerPadding).clipToBounds()
         ) { view ->
             view.overlays.removeAll { true }
 

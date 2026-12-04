@@ -1,18 +1,21 @@
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
 }
 
 android {
     namespace = "com.cesoft.cesrunner"
-    compileSdk = rootProject.extra.get("compileSdkVer") as Int
+    compileSdk {
+        version = release(rootProject.extra.get("compileSdkVer") as Int) {
+            minorApiLevel = rootProject.extra.get("compileSdkMinorVer") as Int
+        }
+    }
 
     defaultConfig {
         applicationId = "com.cesoft.cesrunner"
         minSdk = rootProject.extra.get("minSdkVer") as Int
-        targetSdk = rootProject.extra.get("compileSdkVer") as Int
+        targetSdk = rootProject.extra.get("targetSdkVer") as Int
         versionCode = 1
         versionName = "0.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

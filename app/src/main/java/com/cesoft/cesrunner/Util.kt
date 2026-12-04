@@ -2,6 +2,7 @@ package com.cesoft.cesrunner
 
 import android.content.Context
 import com.cesoft.cesrunner.domain.AppError
+import com.cesoft.cesrunner.domain.entity.TrackPointDto
 import java.time.Instant
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -50,6 +51,16 @@ fun Long.toTimeSpeech(context: Context): String {
     str += ", $seconds $sStr"
     return str
 }
+
+data class SpeedKmh(val average: Double, val max: Double)
+
+/// Average and maximum speed of the points, in km/h. Zero without points (the average of nothing is NaN)
+fun List<TrackPointDto>.speedKmh(): SpeedKmh {
+    if(isEmpty()) return SpeedKmh(average = 0.0, max = 0.0)
+    val speeds = map { it.speed }
+    return SpeedKmh(average = speeds.average() * MS_TO_KMH, max = speeds.max() * MS_TO_KMH)
+}
+private const val MS_TO_KMH = 3.6
 
 fun Int.toDistanceStr(): String {
     return if(this < 1000) "$this m"

@@ -35,6 +35,7 @@ import com.cesoft.cesrunner.R
 import com.cesoft.cesrunner.domain.AppError
 import com.cesoft.cesrunner.domain.entity.TrackDto
 import com.cesoft.cesrunner.domain.entity.TrackPointDto
+import com.cesoft.cesrunner.speedKmh
 import com.cesoft.cesrunner.toDateStr
 import com.cesoft.cesrunner.toDistanceStr
 import com.cesoft.cesrunner.toStr
@@ -177,15 +178,13 @@ private fun TrackData(
         "%.0f - %.0f m (dif %.0f)",
         altitudeMin, altitudeMax, altitudeMax - altitudeMin
     )
-    val speeds = track.points.map { it.speed }
-    val speedMax = speeds.maxOrNull() ?: 0f
-    val speedMed = speeds.average()
+    val speedKmh = track.points.speedKmh()
     val speed = String.format(
         Locale.current.platformLocale,
         //"%.0f - %.0f Km/h (%d - %d m/s)",
         //speedMin*3.6, speedMax*3.6, speedMin, speedMax)
         "%.0f Km/h (max %.0f)",
-        speedMed*3.6, speedMax*3.6
+        speedKmh.average, speedKmh.max
     )
     //val timeMinutes = (track.timeEnd - track.timeIni)/60_000
     //val vo2max = (track.distance / timeMinutes) * 0.2 + 3.5

@@ -1,13 +1,16 @@
 plugins {
     alias(libs.plugins.android.library)
-    alias(libs.plugins.kotlin.android)
     //
     alias(libs.plugins.ksp)
 }
 
 android {
     namespace = "com.cesoft.cesrunner.data"
-    compileSdk = rootProject.extra.get("compileSdkVer") as Int
+    compileSdk {
+        version = release(rootProject.extra.get("compileSdkVer") as Int) {
+            minorApiLevel = rootProject.extra.get("compileSdkMinorVer") as Int
+        }
+    }
 
     defaultConfig {
         minSdk = rootProject.extra.get("minSdkVer") as Int

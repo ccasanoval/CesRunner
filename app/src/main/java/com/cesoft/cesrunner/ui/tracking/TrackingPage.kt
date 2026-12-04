@@ -27,6 +27,7 @@ import com.adidas.mvi.compose.MviScreen
 import com.cesoft.cesrunner.R
 import com.cesoft.cesrunner.domain.entity.TrackDto
 import com.cesoft.cesrunner.domain.entity.TrackPointDto
+import com.cesoft.cesrunner.speedKmh
 import com.cesoft.cesrunner.toDateStr
 import com.cesoft.cesrunner.toTimeStr
 import com.cesoft.cesrunner.ui.common.InfoRow
@@ -153,13 +154,11 @@ private fun TrackData(
         altitudeMin, altitudeMax, altitudeMax - altitudeMin
     )
 
-    val speeds = track.points.map { it.speed }
-    val speedMax = speeds.maxOrNull() ?: 0f
-    val speedMed = speeds.average()
+    val speedKmh = track.points.speedKmh()
     val speed = String.format(
         Locale.current.platformLocale,
         "%.0f Km/h (max %.0f Km/h)",
-        speedMed*3.6, speedMax*3.6
+        speedKmh.average, speedKmh.max
     )
     LazyColumn(modifier = modifier.fillMaxWidth()) {
         item { InfoRowBig(stringResource(R.string.distance), distance) }

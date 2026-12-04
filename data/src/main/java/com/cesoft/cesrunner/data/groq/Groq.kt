@@ -8,10 +8,6 @@ import com.cesoft.cesrunner.domain.AppError
 import com.cesoft.cesrunner.domain.entity.AIAgentRes
 import com.cesoft.cesrunner.domain.entity.LocationDto
 import com.cesoft.cesrunner.domain.entity.RunDto
-import com.google.gson.Gson
-import com.google.gson.GsonBuilder
-import com.google.gson.Strictness
-import com.google.gson.reflect.TypeToken
 import io.github.vyfor.groqkt.GroqClient
 import io.github.vyfor.groqkt.GroqModel
 import io.github.vyfor.groqkt.api.GroqResponse
@@ -62,7 +58,7 @@ class Groq(
             }
 
             // Call the LLM again with the tool response
-            val runsJson = Gson().toJson(runs)
+            val runsJson = GroqRunJson.encode(runs)
             Log.d(TAG, "chat: $tool -> ${runs.size} runs")
             answer = process(
                 request(client, prompt, system = "$SYSTEM Choose the answer from the following runs: $runsJson")
@@ -120,9 +116,7 @@ class Groq(
         params: String
     ): Result<List<RunDto>> {
         try {
-            val obj: RunDto =
-                try { Gson().fromJson(params, RunDto::class.java) ?: RunDto() }
-                catch(e: Exception) { RunDto() }
+            val obj: RunDto = GroqRunJson.decodeRun(params)
             val runs = when(tool) {
                 GroqToolType.GetLongest -> listOfNotNull(getAllRuns().maxByOrNull { it.distance })
                 GroqToolType.GetShortest -> listOfNotNull(getAllRuns().minByOrNull { it.distance })
@@ -169,17 +163,7 @@ class Groq(
             if(i < 0) return listOf()
             val j = msg.indexOf("]", i)
             if(j < 0) return listOf()
-            val json = msg.substring(i + CES_JSON_KEY.length, j + 1)
-            return try {
-                val typeOfT = object: TypeToken<List<RunDto>>(){}.type
-                GsonBuilder()
-                    .setStrictness(Strictness.LENIENT)
-                    .create()
-                    .fromJson<List<RunDto>>(json, typeOfT) ?: listOf()
-            }
-            catch(e: Exception) {
-                listOf()
-            }
+            return GroqRunJson.decodeRuns(msg.substring(i + CES_JSON_KEY.length, j + 1))
         }
         const val SEED = 10
         const val TEMPERATURE = 0.2

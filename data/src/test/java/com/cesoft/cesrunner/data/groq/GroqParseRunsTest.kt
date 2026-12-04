@@ -48,4 +48,20 @@ class GroqParseRunsTest {
     fun `returns empty list when the json is malformed`() {
         assertTrue(Groq.parseRuns("""{"cesjson": {"id": ]""").isEmpty())
     }
+
+    // Sloppy JSON an LLM may answer with, that must still be read
+
+    @Test
+    fun `unknown fields added by the llm are ignored`() {
+        val runs = Groq.parseRuns("""{"cesjson":[{"id":1,"comment":"fastest","distance":100}]}""")
+        assertEquals(1L, runs[0].id)
+        assertEquals(100, runs[0].distance)
+    }
+
+    @Test
+    fun `numbers written as text or with decimals are read`() {
+        val runs = Groq.parseRuns("""{"cesjson":[{"id":"8","distance":5627.0}]}""")
+        assertEquals(8L, runs[0].id)
+        assertEquals(5627, runs[0].distance)
+    }
 }

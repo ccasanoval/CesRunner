@@ -62,7 +62,6 @@ dependencies {
     implementation(libs.groq.kt)
     implementation(libs.ktor.client.android)
     // JSON
-    implementation(libs.converter.gson)
     implementation(libs.kotlinx.serialization.json)
 }
 
